@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>TEST</title>
+    <style>
+        
+        body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+        
+        /* Statycznie */
+        body { background-color: #f0f0f0; color: #333; transition: all 0.5s; }
+        
+        #container { 
+            width: 100%; height: 100%; 
+            display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; 
+            position: relative; z-index: 10;
+        }
+
+        /* Tytuł */
+        h1 { 
+            margin-bottom: 20px; 
+            font-size: 2rem; 
+            text-transform: uppercase; 
+            letter-spacing: 2px; 
+            color: #444; 
+            margin-top: -50px; 
+        }
+
+        /* teskt */
+        #card-wrapper { 
+            display: flex; gap: 15px; justify-content: center; 
+            width: 95%; max-width: 1400px;
+            margin-bottom: 30px; 
+        }
+
+        .card {
+            background: #fff; padding: 15px; border-radius: 8px; 
+            width: 18%; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align: left;
+            border: 1px solid #ddd;
+            display: flex; flex-direction: column;
+        }
+        
+        .card h3 { 
+            color: #d35400; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-top: 0; 
+            font-size: 1rem; min-height: 45px; display: flex; align-items: center; justify-content: center; text-align: center;
+        }
+        
+        .card p { font-size: 0.85rem; font-weight: 500; color: #444; line-height: 1.35; }
+
+        /* obraz */
+        #brain-container {
+            height: 250px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #main-brain-img {
+            height: 100%;       
+            width: auto;
+            max-width: 600px;
+            object-fit: contain;
+            display: none;      
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+        }
+
+        /* Fynamiczne */
+        body.dynamic-mode {
+            background: repeating-linear-gradient(45deg, #e0e0e0, #e0e0e0 10px, #bdc3c7 10px, #bdc3c7 20px);
+            background-size: 200% 200%;
+            animation: bgScroll 10s linear infinite;
+        }
+        
+        body.dynamic-mode .card {
+            box-shadow: 0 0 25px rgba(211, 84, 0, 0.5);
+            animation: pulseCard 2s infinite ease-in-out; 
+            border-color: #d35400;
+        }
+
+        @keyframes bgScroll { 0% { background-position: 0 0; } 100% { background-position: 100% 0; } }
+        @keyframes pulseCard { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+
+        /*dystraktory */
+        #progress-bar { display: none; position: fixed; top: 0; left: 0; height: 12px; width: 0%; background: #c0392b; z-index: 50; }
+        .ad-banner { display: none; position: fixed; right: 20px; bottom: 100px; width: 150px; height: 280px; background: #ffeb3b; color: #000; z-index: 5; padding: 10px; text-align: center; font-weight: bold; box-shadow: -5px 5px 15px rgba(0,0,0,0.2); flex-direction: column; justify-content: center; animation: pulseAd 1.5s infinite; }
+        @keyframes pulseAd { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        .notification { display: none; position: fixed; top: -100px; right: 20px; width: 300px; background: #fff; border-left: 5px solid #3498db; padding: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 20; transition: top 0.5s ease-out; font-size: 0.9rem; }
+        .notification strong { display: block; margin-bottom: 5px; color: #3498db; }
+        .news-ticker { display: none; position: fixed; bottom: 0; left: 0; width: 100%; background: #222; color: #0f0; padding: 15px 0; overflow: hidden; white-space: nowrap; z-index: 99; border-top: 2px solid #0f0; font-family: 'Courier New', monospace; font-size: 1.2rem; }
+        .ticker-content { display: inline-block; animation: ticker 12s linear infinite; }
+        @keyframes ticker { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-100%, 0, 0); } }
+        
+        #start-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #2c3e50; color: #fff; z-index: 2000; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; }
+        #fixation-cross { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #e0e0e0; z-index: 100; justify-content: center; align-items: center; font-size: 5rem; color: #000; }
+        #blackout { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 9999; }
+
+    </style>
+</head>
+<body>
+
+    <div id="start-screen" onclick="startExperiment()">
+        <h2>Start Badania</h2>
+        <p>Kliknij, aby rozpocząć</p>
+    </div>
+
+    <div id="fixation-cross">+</div>
+    <div id="blackout"></div>
+    <div id="progress-bar"></div>
+
+    <div class="ad-banner">SUPER<br>OKAZJA!<br><br>KLIKNIJ<br>ABY<br>WYGRAĆ<br><br>-70%</div>
+    
+    <div class="notification" id="notif">
+        <strong>System Alert</strong>
+        Wykryto spadek uwagi. Skup się!
+    </div>
+
+    <div class="news-ticker">
+        <div class="ticker-content">
+            PILNE: WYNIKI BADAŃ WSKAZUJĄ... ROZPRASZACZE OBNIŻAJĄ WYNIKI O 40%... CZY PAMIĘTASZ TREŚĆ Z LEWEJ STRONY?... PROMOCJA KOŃCZY SIĘ ZA 3... 2... 1...
+        </div>
+    </div>
+
+    <!-- Głowny kontener-->>
+    <div id="container">
+        <h1 id="main-title"></h1>
+        <div id="card-wrapper"></div>
+        <div id="brain-container">
+            <img id="main-brain-img" src="" alt="Wizualizacja">
+        </div>
+    </div>
+
+    <script>
+        // ustawienia
+        const GROUP_ID = 1;      
+        const TIME_LIMIT = 20000;
+        
+    
+        const anatomyStatic = '1.png';
+        const anatomyDynamic = [
+            '2.png', 
+            '3.png', 
+            '4.png', 
+            '5.png'
+        ];
+
+        const wavesStatic = '1a.png';
+        const wavesDynamic = [
+            '2a.png', 
+            '3a.png', 
+            '4a.png', 
+            '5a.png'
+        ];
+      
+
+        const contentLobes = {
+            title: "ANATOMIA",
+            items: [
+                { t: "Płat Czołowy", d: "Myślenie logiczne  <br> Kontrola emocji, <br> Osobowość." },
+                { t: "Płat Ciemieniowy", d: "Odbieranie doznań czuciowych (dotyk, ból, itp),<br>  Orientacja przestrzenna." },
+                { t: "Płat Skroniowy", d: "Przetwarzanie bodźców słuchowych, <br> Rozpoznawanie obiektów i twarzy." },
+                { t: "Płat Potyliczny", d: "Odbiór i analiza obrazu,<br> Rozpoznawanie kolorów, kształtów." },
+                { t: "Płat Limbiczny", d: "Odpowiada za emocje,<br>  Zachowania popędowe (głód), <br> Pamięć." }
+            ]
+        };
+
+        const contentWaves = {
+            title: "FIZJOLOGIA",
+            items: [
+                { t: "Fale Delta", d: "Najgłębszy sen (NREM). <br> Całkowita nieświadomość.<br> Czas na regenerację organizmu" },
+                { t: "Fale Theta", d: "Sen (REM) - sny. <br> Kreatywność, intuicję<br> Pamięć emocjonalną." },
+                { t: "Fale Alfa", d: "Relaks przy zamkniętych oczach <br> Marzenia na jawie <br> Odprężenie, spokój" },
+                { t: "Fale Beta", d: " Niskie: spokojna koncentracja. <br> Wysokie: silny stres, lęk." }
+            ]
+        };
+
+        let sequence = GROUP_ID === 1
+            ? [{m: 'static', c: contentLobes}, {m: 'dynamic', c: contentWaves}]
+            : [{m: 'dynamic', c: contentLobes}, {m: 'static', c: contentWaves}];
+
+        const container = document.getElementById('container');
+        const titleEl = document.getElementById('main-title');
+        const cardWrapper = document.getElementById('card-wrapper');
+        const brainImg = document.getElementById('main-brain-img');
+        
+        const progressBar = document.getElementById('progress-bar');
+        const notif = document.getElementById('notif');
+        const ticker = document.querySelector('.news-ticker');
+        const adBanner = document.querySelector('.ad-banner');
+        const fixation = document.getElementById('fixation-cross');
+        const startScreen = document.getElementById('start-screen');
+
+        let slideshowInterval = null;
+
+        // preload obrazow
+        function preloadImages(urls, onComplete) {
+            let loadedCounter = 0;
+            const total = urls.length;
+            
+            // brak obrazkow, skip
+            if (total === 0) {
+                onComplete();
+                return;
+            }
+
+            urls.forEach(url => {
+                const img = new Image();
+                img.src = url;
+                img.onload = () => {
+                    loadedCounter++;
+                    if (loadedCounter === total) {
+                        onComplete();
+                    }
+                };
+                img.onerror = () => {
+                    console.error("Nie udało się załadować pliku: " + url);
+                    // Mimo błędu liczymy jako załadowane, żeby badanie nie utknęło
+                    loadedCounter++;
+                    if (loadedCounter === total) {
+                        onComplete();
+                    }
+                };
+            });
+        }
+       
+
+        function render(data) {
+            titleEl.innerText = data.title;
+            let html = ``;
+            data.items.forEach(i => html += `<div class="card"><h3>${i.t}</h3><p>${i.d}</p></div>`);
+            cardWrapper.innerHTML = html;
+        }
+
+        function runStage(stageIndex) {
+            if (slideshowInterval) { clearInterval(slideshowInterval); slideshowInterval = null; }
+            brainImg.style.display = 'none';
+            brainImg.src = '';
+
+            if (stageIndex >= sequence.length) {
+                document.getElementById('blackout').style.display = 'block';
+                return;
+            }
+
+            fixation.style.display = 'flex';
+            container.style.opacity = 0;
+            
+            document.body.className = '';
+            adBanner.style.display = 'none'; 
+            ticker.style.display = 'none'; 
+            notif.style.display = 'none';
+            notif.style.top = '-100px';
+            progressBar.style.display = 'none';
+            progressBar.style.width = '0%';
+            progressBar.style.transition = 'none';
+
+            setTimeout(() => {
+                fixation.style.display = 'none';
+                container.style.opacity = 1;
+                
+                const current = sequence[stageIndex];
+                render(current.c);
+
+                let currentStaticImg = '';
+                let currentDynamicImgs = [];
+                let showImage = false;
+
+                if (current.c.title === "ANATOMIA") {
+                    showImage = true;
+                    currentStaticImg = anatomyStatic;
+                    currentDynamicImgs = anatomyDynamic;
+                } else if (current.c.title === "FIZJOLOGIA") {
+                    showImage = true;
+                    currentStaticImg = wavesStatic;
+                    currentDynamicImgs = wavesDynamic;
+                }
+
+                if (showImage) {
+                    brainImg.style.display = 'block';
+                    
+                    if (current.m === 'static') {
+                        brainImg.src = currentStaticImg;
+                    } else {
+                        let imgIndex = 0;
+                        brainImg.src = currentDynamicImgs[0];
+                        
+                        slideshowInterval = setInterval(() => {
+                            imgIndex = (imgIndex + 1) % currentDynamicImgs.length;
+                            brainImg.src = currentDynamicImgs[imgIndex];
+                        }, 800);
+                    }
+                }
+
+                if (current.m === 'dynamic') {
+                    document.body.classList.add('dynamic-mode');
+                    ticker.style.display = 'block'; 
+                    adBanner.style.display = 'flex'; 
+                    notif.style.display = 'block';
+                    
+                    progressBar.style.display = 'block';
+                    void progressBar.offsetWidth; 
+                    progressBar.style.transition = `width ${TIME_LIMIT}ms linear`;
+                    progressBar.style.width = '100%';
+
+                    setTimeout(() => { notif.style.top = '20px'; }, 3000);
+                }
+
+                setTimeout(() => {
+                    runStage(stageIndex + 1);
+                }, TIME_LIMIT);
+
+            }, 2000);
+        }
+
+        function startExperiment() {
+            // Zmiana komunikatu 
+            const startTitle = startScreen.querySelector('h2');
+            const startDesc = startScreen.querySelector('p');
+            startTitle.innerText = "Ładowanie zasobów...";
+            startDesc.innerText = "Proszę czekać";
+
+            // Lista wszystkich obrazków do załadowania
+            const imagesToLoad = [
+                anatomyStatic,
+                ...anatomyDynamic,
+                wavesStatic,
+                ...wavesDynamic
+            ];
+
+            // Uruchomienie preloadera, potem badania
+            preloadImages(imagesToLoad, () => {
+                startScreen.style.display = 'none';
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(err => console.log(err));
+                }
+                runStage(0);
+            });
+        }
+    </script>
+</body>
+</html>
