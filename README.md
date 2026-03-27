@@ -9,6 +9,7 @@ The study provides a quantitative assessment of distractor effectiveness and the
 
 ## Tech stack
 Web environment: Built with HTML, CSS, JavaScript
+
 Eye-tracking: Data collected using GazePointer
 
 ## Research Environment
@@ -45,6 +46,7 @@ Way more focus on the image.
 
 ## Knowledge Retention Test
 After the eyetrack session there was a quick test which checked how well the participants remembered the information.
+
 Part of the test:
 
 <img width="945" height="1018" alt="image" src="https://github.com/user-attachments/assets/3456c12f-12c8-4578-8c96-9e7ff9a4988b" />
